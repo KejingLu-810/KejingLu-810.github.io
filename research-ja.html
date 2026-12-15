@@ -57,6 +57,7 @@
 
     .story { padding-block: clamp(1.9rem, 4vw, 2.8rem); border-top: 1px solid var(--line); }
     figure { margin: 1.4rem 0 0; }
+    .figure-link { display: block; border-radius: 0.7rem; }
     figure img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 0.7rem; }
     figcaption { margin-top: 0.65rem; color: var(--muted); font-size: 0.89rem; }
     figcaption strong { color: var(--ink); }
@@ -100,30 +101,35 @@
         <p class="affiliation">山梨大学 コンピュータ理工学科</p>
         <h1>似ているデータを、<wbr>すばやく探す</h1>
         <p class="subtitle">高次元ベクトルの近似最近傍探索と GPU による高速化</p>
-        <p class="prose">「雪の積もった山」と入力して関連する写真を探すとき、文章と写真をそれぞれ数値の並び（ベクトル）で表し、意味が近いものを探す方法があります。候補が何百万件にもなると、検索するたびにすべての距離を計算するには時間がかかります。そこで、検索精度と計算時間のバランスを取りながら、近いデータを効率よく見つける「近似最近傍探索」を研究しています。</p>
+        <p class="prose">「雪の積もった山」と入力して、その風景に合う写真を探すとき、言葉と写真の特徴を数値の並び（ベクトル）で表し、内容の近さを比べる方法があります。私は、何百万件もの画像や文章の中から、目的に合うデータをすばやく見つける技術を研究しています。</p>
       </header>
 
       <section class="story" aria-labelledby="graph-index">
         <h2 id="graph-index">つながりをたどって探す</h2>
-        <p class="prose">互いに近いデータを辺で結び、検索用のグラフを作ります。探索はグラフ上の一点から始まり、辺をたどって、入力に近い候補を順に調べます。候補の見込みを少ない計算で判定する方法を組み合わせ、詳細な距離計算を行う件数を減らします。</p>
+        <p class="prose">似たデータ同士をあらかじめつないでおくと、そのつながりを手がかりに候補を探せます。私たちが開発した PAG では、データの特徴を少ない数値で捉えて、まず候補をおおまかに比べます。見込みのある候補を詳しく調べることで、時間のかかる計算を減らします。</p>
         <figure>
-          <img src="assets/research/graph-search.png" width="1120" height="520" alt="グラフ上で青い探索経路をたどると、オレンジの検索クエリに近い候補へ到達する概念図。">
-          <figcaption><strong>図1　グラフ索引を用いた探索。</strong> 丸が登録済みデータ、ひし形が検索クエリ。青い矢印は候補をたどる経路の例です。</figcaption>
+          <a class="figure-link" href="assets/research/pag-architecture.png" aria-label="PAG の構成図を拡大">
+            <img src="assets/research/pag-architecture.png" width="1653" height="813" alt="PAG 論文の構成図">
+          </a>
+          <figcaption><strong>PAG の構成図</strong> · <a href="https://proceedings.mlr.press/v306/lu26y.html">ICML 2026、論文の図 1</a></figcaption>
         </figure>
       </section>
 
       <section class="story" aria-labelledby="gpu-search">
-        <h2 id="gpu-search">GPU で候補を効率よく処理する</h2>
-        <p class="prose">GPU を使うと、入力と複数の候補との距離を同時に計算できます。一方、グラフ探索では、計算結果をもとに次に調べる候補を選ぶ処理が繰り返されます。距離計算と候補の更新を効率よく組み合わせ、GPU の並列性を生かした検索手法を設計しています。</p>
+        <h2 id="gpu-search">GPU の中で探索を分担する</h2>
+        <p class="prose">GPU を使った検索では、データの近さを計算し、その結果から次に調べる候補を選びます。FlowShard では、調べた候補の記録を共有しながら、次に調べる候補の一覧を GPU 内の複数のグループに分けます。それぞれのグループが候補を選ぶ作業を同時に進め、検索全体を速くします。</p>
         <figure>
-          <img src="assets/research/gpu-search.png" width="1120" height="420" loading="lazy" alt="複数の候補を GPU に渡して距離を並列計算し、入力に近い候補の一覧を更新する流れ。">
-          <figcaption><strong>図2　GPU を用いた候補処理の概念図。</strong> 複数の距離計算の結果を使い、次に調べる候補を選びます。</figcaption>
+          <a class="figure-link" href="assets/research/flowshard-architecture.png" aria-label="FlowShard の構成図を拡大">
+            <img src="assets/research/flowshard-architecture.png" width="1658" height="938" loading="lazy" alt="FlowShard 論文の構成図">
+          </a>
+          <figcaption><strong>FlowShard の構成図</strong> · <a href="https://conf.researchr.org/track/hpca-2027/hpca-2027-main-conference/">HPCA 2027、採録論文の図 1</a></figcaption>
         </figure>
       </section>
 
       <section class="applications" aria-labelledby="applications">
         <h2 id="applications">どんな場面で役立つか</h2>
-        <p class="prose">文章の意味に基づく文書検索、似た画像の検索、生成 AI の回答に使う資料の検索などが応用先です。ベクトルデータベースに蓄えられた大量のデータから、必要な候補を短時間で取り出す技術につながります。</p>
+        <p class="prose">撮った写真から似た商品を探したり、質問に合う説明を大量のマニュアルから見つけたりする場面に応用できます。生成 AI が回答を作る前に、関連する資料を探す仕組みにもつながります。</p>
+        <p class="prose">考えた方法はプログラムにし、実際の画像や文章のデータで、検索にかかる時間と結果の精度を確かめています。</p>
       </section>
 
       <section class="story" aria-labelledby="selected-work">
