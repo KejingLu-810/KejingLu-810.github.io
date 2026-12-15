@@ -72,7 +72,6 @@
     .works { margin: 0; padding-inline-start: 1.3rem; }
     .works li { margin-bottom: 0.85rem; padding-inline-start: 0.25rem; }
     .venue { display: block; color: var(--muted); font-size: 0.88rem; }
-    .grant { margin: 1.4rem 0 0; }
     .site-footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
     .site-footer .wrap { padding-block: 1.15rem; }
 
@@ -106,7 +105,8 @@
 
       <section class="story" aria-labelledby="graph-index">
         <h2 id="graph-index">つながりをたどって探す</h2>
-        <p class="prose">似たデータ同士をあらかじめつないでおくと、そのつながりを手がかりに候補を探せます。私たちが開発した PAG では、データの特徴を少ない数値で捉えて、まず候補をおおまかに比べます。見込みのある候補を詳しく調べることで、時間のかかる計算を減らします。</p>
+        <p class="prose">似たデータ同士をつないだグラフを使うと、そのつながりをたどりながら検索の候補を探せます。私たちが開発した PAG では、「射影」という技術で、ベクトルの特徴を少ない数値で表し直します。その値を手がかりに、候補がすでに見つかったデータより近そうかを見積もります。近そうな候補に絞って、元のベクトルを使って距離を正確に計算します。</p>
+        <p class="prose">詳しく比べた結果、候補の一覧から外れたデータの一部も一時的に記録し、その後の探索に生かします。新しいデータを追加するときにも、射影で得た情報を使い、グラフ上のどのデータとつなぐかを決めます。こうして、グラフを作るときと検索するときの両方で、詳しい距離計算の回数を減らします。</p>
         <figure>
           <a class="figure-link" href="assets/research/pag-architecture.png" aria-label="PAG の構成図を拡大">
             <img src="assets/research/pag-architecture.png" width="1653" height="813" alt="PAG 論文の構成図">
@@ -117,7 +117,9 @@
 
       <section class="story" aria-labelledby="gpu-search">
         <h2 id="gpu-search">GPU の中で探索を分担する</h2>
-        <p class="prose">GPU を使った検索では、データの近さを計算し、その結果から次に調べる候補を選びます。FlowShard では、調べた候補の記録を共有しながら、次に調べる候補の一覧を GPU 内の複数のグループに分けます。それぞれのグループが候補を選ぶ作業を同時に進め、検索全体を速くします。</p>
+        <p class="prose">GPU は多くの距離計算を同時に進められます。グラフをたどる検索では、同じ候補をすでに調べたかを確認し、次に調べる候補の一覧を更新する作業もあります。一つの一覧に更新が集中すると、距離計算が終わった候補を加える作業が順番待ちになります。</p>
+        <p class="prose">FlowShard では、軽い計算で有望な候補を絞る「フロー制御」を先に行います。残った候補が調べ済みかは共通の記録で確認し、重複を除いた候補を、距離計算の負荷が偏らないよう複数のグループに振り分けます。</p>
+        <p class="prose">次に調べる候補の一覧も、GPU 内のワープと呼ばれる小さなグループごとに分けて持ちます。各ワープでは一覧をさらに小分けにし、すぐに調べる候補と後で調べる候補を分けて管理します。各グループが自分の一覧を並行して更新できるため、候補を管理する作業の待ち時間を減らせます。</p>
         <figure>
           <a class="figure-link" href="assets/research/flowshard-architecture.png" aria-label="FlowShard の構成図を拡大">
             <img src="assets/research/flowshard-architecture.png" width="1658" height="938" loading="lazy" alt="FlowShard 論文の構成図">
@@ -148,7 +150,6 @@
             <span class="venue">HPCA 2027（採録決定）</span>
           </li>
         </ul>
-        <p class="grant"><a href="https://kaken.nii.ac.jp/grant/KAKENHI-PROJECT-25K21272/">科研費「若手研究」（25K21272）</a></p>
       </section>
     </article>
   </main>
